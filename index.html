@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- SEO-заголовок и описание -->
+  <title>МастерскAIЯ | Творчество, нейросети и цифровые продукты</title>
+  <meta name="description" content="Творческая онлайн-мастерская: красивые открытки, удивительные изображения, нейросети, вдохновение и уникальные цифровые продукты.">
+  <meta name="theme-color" content="#FFF8EC">
+
+  <!-- Open Graph и Twitter Card для красивого предпросмотра в Pinterest, Telegram, MAX и ВКонтакте -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="МастерскAIЯ">
+  <meta property="og:title" content="МастерскAIЯ | Творчество, нейросети и цифровые продукты">
+  <meta property="og:description" content="Творческая онлайн-мастерская: красивые открытки, удивительные изображения, нейросети, вдохновение и уникальные цифровые продукты.">
+  <meta property="og:image" content="bg.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="МастерскAIЯ | Творчество, нейросети и цифровые продукты">
+  <meta name="twitter:description" content="Творческая онлайн-мастерская: красивые открытки, удивительные изображения, нейросети, вдохновение и уникальные цифровые продукты.">
+  <meta name="twitter:image" content="bg.jpg">
+
+  <!-- Фирменный Favicon: золотисто-оранжевая корона -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='cg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFE082'/%3E%3Cstop offset='55%25' stop-color='%23F5A623'/%3E%3Cstop offset='100%25' stop-color='%23E85D24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M9 46L14 21L26 33L32 14L38 33L50 21L55 46C55.4 48.2 53.7 50 51.5 50H12.5C10.3 50 8.6 48.2 9 46Z' fill='url(%23cg)' stroke='%232B1810' stroke-width='2.6' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='16' r='2.8' fill='%23FFE082' stroke='%232B1810' stroke-width='1.8'/%3E%3Ccircle cx='32' cy='9.5' r='3.2' fill='%23FFE082' stroke='%232B1810' stroke-width='1.8'/%3E%3Ccircle cx='50' cy='16' r='2.8' fill='%23FFE082' stroke='%232B1810' stroke-width='1.8'/%3E%3C/svg%3E">
+
+  <!-- Кириллические шрифты Google Fonts для резервного режима -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. ПЕРЕМЕННЫЕ И БАЗОВЫЙ СБРОС
+       ========================================================================== */
+    :root {
+      --poster-ratio: 0.75; /* 3 / 4 — автоматически обновляется под naturalWidth/naturalHeight */
+      --bg-milk: #FFF8EC;
+      --card-cream: #FDF7EB;
+      --text-dark: #2B1810;
+      --text-burgundy: #6E1D14;
+      --text-brown: #4A2C1D;
+      --text-muted: #654739;
+      --text-action: #8E2C1B;
+      --accent-red: #D9231A;
+      --accent-orange: #FF6B2B;
+      --border-gold: #DFBD86;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --font-script: 'Marck Script', cursive;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: var(--bg-milk);
+      color: var(--text-dark);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Тёплый молочно-солнечный фон вокруг постера на широких экранах */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background:
+        radial-gradient(ellipse 60% 50% at 15% 15%, rgba(255, 212, 152, 0.42) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 48% at 88% 18%, rgba(245, 174, 156, 0.28) 0%, transparent 64%),
+        radial-gradient(ellipse 60% 50% at 85% 86%, rgba(248, 200, 128, 0.35) 0%, transparent 66%),
+        radial-gradient(ellipse 55% 50% at 12% 85%, rgba(242, 168, 168, 0.28) 0%, transparent 65%),
+        var(--bg-milk);
+    }
+
+    /* ==========================================================================
+       2. ГЛАВНЫЙ КОНТЕЙНЕР .poster-stage (ОДИН ЭКРАН 100dvh, СООТНОШЕНИЕ 3:4)
+       ========================================================================== */
+    .poster-stage {
+      position: relative;
+      width: min(100vw, calc(100dvh * var(--poster-ratio)));
+      max-height: 100dvh;
+      aspect-ratio: var(--poster-ratio);
+      overflow: hidden;
+      background-color: var(--bg-milk);
+      box-shadow: 0 20px 60px -15px rgba(92, 54, 32, 0.22), 0 4px 16px -4px rgba(92, 54, 32, 0.08);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (min-width: 520px) {
+      .poster-stage {
+        border-radius: 18px;
+      }
+    }
+
+    /* ==========================================================================
+       3. РЕЖИМ ТОЧНОЙ КОПИИ ПОСТЕРА (.has-poster)
+       ========================================================================== */
+    .poster-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      pointer-events: none;
+    }
+
+    .poster-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      z-index: 2;
+    }
+
+    .poster-stage.has-poster .poster-bg,
+    .poster-stage.has-poster .poster-overlay {
+      display: block;
+    }
+
+    .poster-stage.has-poster .fallback-view {
+      display: none;
+    }
+
+    /* Деликатные мерцающие искорки поверх постера */
+    .poster-sparkle {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+      animation: twinkle 3.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 4px rgba(255, 214, 102, 0.85));
+    }
+
+    .sp-1 { top: 6.5%;  left: 42%;  width: 3.4%; animation-delay: 0.2s; }
+    .sp-2 { top: 21%;   left: 19%;  width: 2.6%; animation-delay: 1.1s; }
+    .sp-3 { top: 38.5%; left: 82%;  width: 2.8%; animation-delay: 1.9s; }
+    .sp-4 { top: 60%;   left: 9.5%; width: 2.5%; animation-delay: 0.7s; }
+    .sp-5 { top: 86%;   left: 78%;  width: 3.0%; animation-delay: 2.4s; }
+
+    /* Базовые стили 4 кликабельных карточек-наложений */
+    .hotspot-card {
+      position: absolute;
+      display: block;
+      text-decoration: none;
+      z-index: 4;
+      cursor: pointer;
+      opacity: 0;
+      animation: hotspotReveal 0.6s var(--ease) forwards;
+      transition:
+        transform 0.28s var(--ease),
+        box-shadow 0.28s var(--ease),
+        background-color 0.28s var(--ease);
+    }
+
+    .hotspot-card:focus-visible {
+      outline: 2.5px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    .hotspot-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 10px 26px -6px rgba(232, 93, 36, 0.34),
+        0 0 0 1.5px rgba(255, 179, 71, 0.65),
+        inset 0 0 18px rgba(255, 236, 179, 0.22);
+    }
+
+    .hotspot-card:active {
+      transform: scale(0.985);
+    }
+
+    /* Точные процентные координаты 4 карточек на 3:4 постере */
+    .hotspot-shop {
+      top: 40.6%;
+      left: 17.8%;
+      width: 64.4%;
+      height: 12.2%;
+      border-radius: 2.8% / 14%;
+      animation-delay: 0.06s;
+      overflow: hidden;
+    }
+
+    /* Мягкий блик по области кнопки магазина при наведении */
+    .hotspot-shop::after {
+      content: "";
+      position: absolute;
+      top: 56%;
+      left: -35%;
+      width: 30%;
+      height: 36%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.52) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hotspot-shop:hover {
+      box-shadow:
+        0 14px 32px -6px rgba(217, 35, 26, 0.38),
+        0 0 0 2px rgba(255, 165, 56, 0.85),
+        inset 0 0 24px rgba(255, 230, 170, 0.28);
+    }
+
+    .hotspot-shop:hover::after {
+      opacity: 1;
+      animation: buttonGlint 0.85s var(--ease);
+    }
+
+    .hotspot-tg {
+      top: 53.5%;
+      left: 17.8%;
+      width: 64.4%;
+      height: 9.5%;
+      border-radius: 2.8% / 18%;
+      animation-delay: 0.14s;
+    }
+
+    .hotspot-max {
+      top: 63.7%;
+      left: 17.8%;
+      width: 64.4%;
+      height: 10.5%;
+      border-radius: 2.8% / 16%;
+      animation-delay: 0.22s;
+    }
+
+    .hotspot-vk {
+      top: 75.0%;
+      left: 17.8%;
+      width: 64.4%;
+      height: 9.5%;
+      border-radius: 2.8% / 18%;
+      animation-delay: 0.30s;
+    }
+
+    /* ==========================================================================
+       4. МАСКИРУЮЩИЙ СЛОЙ И ОФИЦИАЛЬНЫЕ ИКОНКИ СОЦСЕТЕЙ ПОВЕРХ ПОСТЕРА
+       ========================================================================== */
+    .icon-patch {
+      position: absolute;
+      left: 4.5%;
+      top: 50%;
+      width: 14.2%;
+      height: 82%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Мягкий молочно-кремовый маскирующий слой, полностью перекрывающий стилизованную иконку */
+    .icon-patch::before {
+      content: "";
+      position: absolute;
+      inset: -6%;
+      border-radius: 26%;
+      background: radial-gradient(
+        circle at center,
+        #FDF7EB 58%,
+        rgba(253, 247, 235, 0.96) 76%,
+        rgba(253, 247, 235, 0) 100%
+      );
+      filter: blur(1.5px);
+    }
+
+    /* Официальная векторная иконка поверх маски */
+    .official-svg {
+      position: relative;
+      z-index: 1;
+      width: 84%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      display: block;
+      filter: drop-shadow(0 3px 6px rgba(43, 24, 16, 0.18));
+      transition: transform 0.28s var(--ease), filter 0.28s var(--ease);
+    }
+
+    .hotspot-card:hover .official-svg {
+      transform: scale(1.06);
+      filter: drop-shadow(0 5px 10px rgba(43, 24, 16, 0.26));
+    }
+
+    .hotspot-card:active .official-svg {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       5. РЕЗЕРВНЫЙ РЕЖИМ ПРЕДПРОСМОТРА (ЕСЛИ ФАЙЛ-МАКЕТ ЕЩЁ НЕ ЗАГРУЖЕН)
+       ========================================================================== */
+    .fallback-view {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 4.5% 6% 3.2%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(ellipse 68% 36% at 12% 8%, rgba(255, 206, 148, 0.44) 0%, transparent 66%),
+        radial-gradient(ellipse 56% 34% at 92% 10%, rgba(244, 166, 152, 0.30) 0%, transparent 64%),
+        radial-gradient(ellipse 62% 40% at 88% 84%, rgba(248, 198, 122, 0.38) 0%, transparent 65%),
+        radial-gradient(ellipse 58% 42% at 10% 88%, rgba(242, 165, 165, 0.30) 0%, transparent 65%),
+        var(--bg-milk);
+    }
+
+    .fb-header {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .brand-mastersk {
+      font-family: var(--font-script);
+      font-size: clamp(1.9rem, 7.2vw, 2.55rem);
+      color: var(--text-dark);
+    }
+
+    .brand-ai {
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 5vw, 1.8rem);
+      font-weight: 700;
+      color: var(--accent-red);
+      margin-left: 1px;
+    }
+
+    .brand-ya-wrap {
+      position: relative;
+      display: inline-block;
+      margin-left: 1px;
+    }
+
+    .brand-ya {
+      display: inline-block;
+      font-family: var(--font-script);
+      font-size: clamp(2.4rem, 9vw, 3.25rem);
+      font-weight: 700;
+      line-height: 0.84;
+      background: linear-gradient(160deg, var(--accent-orange) 0%, var(--accent-red) 70%, #B81C12 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transform: rotate(6deg) translateY(3px);
+    }
+
+    .brand-crown {
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      width: 28px;
+      height: 22px;
+      transform: translateX(-42%) rotate(-10deg);
+    }
+
+    .fb-slogan {
+      font-family: var(--font-script);
+      font-size: clamp(1rem, 3.8vw, 1.32rem);
+      color: var(--text-dark);
+      margin-top: 2px;
+    }
+
+    .fb-welcome {
+      font-size: clamp(0.68rem, 2.5vw, 0.82rem);
+      font-weight: 600;
+      color: var(--text-brown);
+      line-height: 1.28;
+      max-width: 92%;
+      margin: 6px auto 0;
+    }
+
+    .fb-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 2.2%;
+      flex: 1;
+      justify-content: center;
+      margin: 2% 0;
+    }
+
+    .fb-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      background: rgba(255, 252, 245, 0.92);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 2.6% 3.8%;
+      box-shadow: 0 5px 14px -5px rgba(92, 54, 32, 0.12);
+      transition: transform 0.26s var(--ease), box-shadow 0.26s var(--ease), border-color 0.26s var(--ease);
+    }
+
+    .fb-card::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(223, 189, 134, 0.45);
+      border-radius: 11px;
+      pointer-events: none;
+    }
+
+    .fb-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(232, 59, 26, 0.45);
+      box-shadow: 0 10px 22px -6px rgba(217, 130, 60, 0.28);
+    }
+
+    .fb-card--shop {
+      background: linear-gradient(135deg, rgba(255, 253, 248, 0.96) 0%, rgba(255, 243, 224, 0.94) 100%);
+      border-color: #D8A962;
+    }
+
+    .fb-icon {
+      width: clamp(34px, 9.5vw, 44px);
+      height: clamp(34px, 9.5vw, 44px);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.14));
+      transition: transform 0.26s var(--ease);
+    }
+
+    .fb-card:hover .fb-icon {
+      transform: scale(1.06);
+    }
+
+    .fb-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .fb-title {
+      font-size: clamp(0.82rem, 3.1vw, 0.98rem);
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.18;
+    }
+
+    .fb-card--shop .fb-title {
+      color: var(--text-burgundy);
+    }
+
+    .fb-desc {
+      font-size: clamp(0.66rem, 2.4vw, 0.78rem);
+      color: var(--text-muted);
+      line-height: 1.24;
+      margin: 2px 0 4px;
+    }
+
+    .fb-action {
+      font-size: clamp(0.68rem, 2.5vw, 0.8rem);
+      font-weight: 700;
+      color: var(--text-action);
+    }
+
+    .fb-btn-shop {
+      display: inline-block;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FF6B2B 0%, #D9231A 100%);
+      color: #FFFFFF;
+      font-size: clamp(0.7rem, 2.6vw, 0.82rem);
+      font-weight: 700;
+      box-shadow: 0 4px 12px -3px rgba(217, 35, 26, 0.42);
+    }
+
+    .fb-footer {
+      text-align: center;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .fb-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(0.74rem, 2.7vw, 0.9rem);
+      color: var(--text-dark);
+      line-height: 1.18;
+    }
+
+    .fb-copy {
+      font-size: clamp(0.62rem, 2.1vw, 0.72rem);
+      color: var(--text-muted);
+    }
+
+    /* Аккуратная полупрозрачная кнопка-подсказка в резервном режиме */
+    .preview-picker {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(142, 44, 27, 0.38);
+      background: rgba(255, 252, 245, 0.72);
+      color: var(--text-brown);
+      font-size: clamp(0.62rem, 2.1vw, 0.72rem);
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.78;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .preview-picker:hover {
+      opacity: 1;
+      background: rgba(255, 252, 245, 0.96);
+    }
+
+    .preview-picker input {
+      display: none;
+    }
+
+    /* ==========================================================================
+       6. АНИМАЦИИ И ПОДДЕРЖКА PREFERS-REDUCED-MOTION
+       ========================================================================== */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.82); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+
+    @keyframes hotspotReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes buttonGlint {
+      0% { left: -35%; }
+      100% { left: 110%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .hotspot-card {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Главный контейнер 3:4, идеально вписанный в один экран (100dvh) -->
+  <main class="poster-stage" id="posterStage" aria-label="Визитка творческого проекта МастерскAIЯ">
+
+    <!-- Фоновое изображение-макет (автоматически ищет bg.jpg или Gemini_Generated_Image_e8k5uwe8k5uwe8k5_2.jpg) -->
+    <img class="poster-bg" id="posterImg" alt="МастерскAIЯ — Смотри, вдохновляйся, создавай сам(а).">
+
+    <!-- Интерактивный слой поверх макета -->
+    <div class="poster-overlay">
+
+      <!-- Деликатные мерцающие искорки -->
+      <svg class="poster-sparkle sp-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 1L14.4 9.6L23 12L14.4 14.4L12 23L9.6 14.4L1 12L9.6 9.6L12 1Z" fill="#FFE082"/>
+      </svg>
+      <svg class="poster-sparkle sp-2" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10L12 2Z" fill="#FFCA57"/>
+      </svg>
+      <svg class="poster-sparkle sp-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10L12 2Z" fill="#FFE082"/>
+      </svg>
+      <svg class="poster-sparkle sp-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10L12 2Z" fill="#F5A623"/>
+      </svg>
+      <svg class="poster-sparkle sp-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 1L14.4 9.6L23 12L14.4 14.4L12 23L9.6 14.4L1 12L9.6 9.6L12 1Z" fill="#FFE082"/>
+      </svg>
+
+      <!-- КАРТОЧКА 1: Магазин творческих находок -->
+      <a
+        class="hotspot-card hotspot-shop"
+        href="https://masterskai-ya.lidfly.ru/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Магазин творческих находок — Заглянуть в магазин"
+      ></a>
+
+      <!-- КАРТОЧКА 2: Telegram + официальная иконка поверх маски -->
+      <a
+        class="hotspot-card hotspot-tg"
+        href="https://t.me/setochcaneiro"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Мастерская в Telegram — Перейти в Telegram"
+      >
+        <span class="icon-patch" aria-hidden="true">
+          <svg class="official-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="tgGrad" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#37AEE2"/>
+                <stop offset="100%" stop-color="#1E96C8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="24" fill="url(#tgGrad)"/>
+            <path d="M34.4 14.7L11.6 23.5C10.1 24.1 10.1 25 11.3 25.3L17.1 27.1L30.6 18.6C31.2 18.2 31.8 18.4 31.3 18.8L20.4 28.7L20 34.5C20.6 34.5 20.9 34.2 21.2 33.9L24 31.2L29.9 35.5C31 36.1 31.7 35.8 32 34.5L35.9 16.5C36.3 14.9 35.3 14.2 34.4 14.7Z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+      </a>
+
+      <!-- КАРТОЧКА 3: MAX + официальная иконка поверх маски -->
+      <a
+        class="hotspot-card hotspot-max"
+        href="https://max.ru/channel_masterskaiy"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Мастерская в MAX — Перейти в MAX"
+      >
+        <span class="icon-patch" aria-hidden="true">
+          <svg class="official-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="maxGrad" x1="3" y1="3" x2="45" y2="45" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2F80ED"/>
+                <stop offset="52%" stop-color="#6C5CE7"/>
+                <stop offset="100%" stop-color="#9B51E0"/>
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="12" fill="url(#maxGrad)"/>
+            <path d="M24.2 10C16.4 10 10.2 16.1 10.2 23.8C10.2 27.3 11.4 30.6 13.4 33.1C12.7 35.1 11.5 36.8 10.3 37.9C10 38.2 10.2 38.7 10.6 38.7C13.6 38.7 16.7 37.8 19.1 36.5C20.7 37.1 22.4 37.5 24.2 37.5C32 37.5 38.2 31.4 38.2 23.8C38.2 16.1 32 10 24.2 10ZM24.2 30.2C20.6 30.2 17.7 27.3 17.7 23.8C17.7 20.2 20.6 17.3 24.2 17.3C27.8 17.3 30.7 20.2 30.7 23.8C30.7 27.3 27.8 30.2 24.2 30.2Z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+      </a>
+
+      <!-- КАРТОЧКА 4: ВКонтакте + официальная иконка поверх маски -->
+      <a
+        class="hotspot-card hotspot-vk"
+        href="https://vk.ru/club243614188"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Мастерская ВКонтакте — Перейти ВКонтакте"
+      >
+        <span class="icon-patch" aria-hidden="true">
+          <svg class="official-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="12" fill="#0077FF"/>
+            <path d="M25.5 32.8C15.5 32.8 9.8 26 9.5 14.8H14.5C14.7 23 18.4 26.5 21.3 27.2V14.8H26V21.9C28.9 21.6 31.9 18.4 32.9 14.8H37.6C36.8 19.2 33.5 22.4 31.2 23.8C33.5 24.9 37.3 27.7 38.7 32.8H33.5C32.4 29.3 29.6 26.6 26 26.2V32.8H25.5Z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+      </a>
+
+    </div>
+
+    <!-- ======================================================================
+         РЕЗЕРВНЫЙ РЕЖИМ ПРЕДПРОСМОТРА (показывается, пока bg.jpg не рядом с index.html)
+         ====================================================================== -->
+    <div class="fallback-view" id="fallbackView">
+      <header class="fb-header">
+        <h1 class="brand-lockup" aria-label="МастерскAIЯ">
+          <span class="brand-mastersk">Мастерск</span><span class="brand-ai">AI</span><span class="brand-ya-wrap">
+            <svg class="brand-crown" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="fbCrown" x1="8" y1="8" x2="56" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFE082"/>
+                  <stop offset="55%" stop-color="#F5A623"/>
+                  <stop offset="100%" stop-color="#E85D24"/>
+                </linearGradient>
+              </defs>
+              <path d="M9 44L14 19L26 31L32 12L38 31L50 19L55 44C55.4 46.2 53.7 48 51.5 48H12.5C10.3 48 8.6 46.2 9 44Z" fill="url(#fbCrown)" stroke="#2B1810" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="14" cy="14" r="2.6" fill="#FFE082" stroke="#2B1810" stroke-width="1.6"/>
+              <circle cx="32" cy="7.5" r="3" fill="#FFE082" stroke="#2B1810" stroke-width="1.6"/>
+              <circle cx="50" cy="14" r="2.6" fill="#FFE082" stroke="#2B1810" stroke-width="1.6"/>
+            </svg>
+            <span class="brand-ya">Я</span>
+          </span>
+        </h1>
+        <p class="fb-slogan">Смотри, вдохновляйся, создавай сам(а).</p>
+        <p class="fb-welcome">Добро пожаловать в пространство творчества, вдохновения и маленьких чудес!</p>
+      </header>
+
+      <div class="fb-cards">
+        <a class="fb-card fb-card--shop" href="https://masterskai-ya.lidfly.ru/" target="_blank" rel="noopener noreferrer">
+          <div class="fb-body">
+            <div class="fb-title">Магазин творческих находок</div>
+            <div class="fb-desc">Красивые и полезные цифровые продукты для себя и в подарок.</div>
+            <span class="fb-btn-shop">Заглянуть в магазин</span>
+          </div>
+        </a>
+
+        <a class="fb-card" href="https://t.me/setochcaneiro" target="_blank" rel="noopener noreferrer">
+          <svg class="fb-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="tgFb" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#37AEE2"/>
+                <stop offset="100%" stop-color="#1E96C8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="24" fill="url(#tgFb)"/>
+            <path d="M34.4 14.7L11.6 23.5C10.1 24.1 10.1 25 11.3 25.3L17.1 27.1L30.6 18.6C31.2 18.2 31.8 18.4 31.3 18.8L20.4 28.7L20 34.5C20.6 34.5 20.9 34.2 21.2 33.9L24 31.2L29.9 35.5C31 36.1 31.7 35.8 32 34.5L35.9 16.5C36.3 14.9 35.3 14.2 34.4 14.7Z" fill="#FFFFFF"/>
+          </svg>
+          <div class="fb-body">
+            <div class="fb-title">Мастерская в Telegram</div>
+            <div class="fb-desc">Хочешь попробовать сам(а)?</div>
+            <div class="fb-action">Перейти в Telegram</div>
+          </div>
+        </a>
+
+        <a class="fb-card" href="https://max.ru/channel_masterskaiy" target="_blank" rel="noopener noreferrer">
+          <svg class="fb-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="maxFb" x1="3" y1="3" x2="45" y2="45" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2F80ED"/>
+                <stop offset="52%" stop-color="#6C5CE7"/>
+                <stop offset="100%" stop-color="#9B51E0"/>
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="12" fill="url(#maxFb)"/>
+            <path d="M24.2 10C16.4 10 10.2 16.1 10.2 23.8C10.2 27.3 11.4 30.6 13.4 33.1C12.7 35.1 11.5 36.8 10.3 37.9C10 38.2 10.2 38.7 10.6 38.7C13.6 38.7 16.7 37.8 19.1 36.5C20.7 37.1 22.4 37.5 24.2 37.5C32 37.5 38.2 31.4 38.2 23.8C38.2 16.1 32 10 24.2 10ZM24.2 30.2C20.6 30.2 17.7 27.3 17.7 23.8C17.7 20.2 20.6 17.3 24.2 17.3C27.8 17.3 30.7 20.2 30.7 23.8C30.7 27.3 27.8 30.2 24.2 30.2Z" fill="#FFFFFF"/>
+          </svg>
+          <div class="fb-body">
+            <div class="fb-title">Мастерская в MAX</div>
+            <div class="fb-desc">Открытки, картинки и всякие визуальные чудеса.</div>
+            <div class="fb-action">Перейти в MAX</div>
+          </div>
+        </a>
+
+        <a class="fb-card" href="https://vk.ru/club243614188" target="_blank" rel="noopener noreferrer">
+          <svg class="fb-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="12" fill="#0077FF"/>
+            <path d="M25.5 32.8C15.5 32.8 9.8 26 9.5 14.8H14.5C14.7 23 18.4 26.5 21.3 27.2V14.8H26V21.9C28.9 21.6 31.9 18.4 32.9 14.8H37.6C36.8 19.2 33.5 22.4 31.2 23.8C33.5 24.9 37.3 27.7 38.7 32.8H33.5C32.4 29.3 29.6 26.6 26 26.2V32.8H25.5Z" fill="#FFFFFF"/>
+          </svg>
+          <div class="fb-body">
+            <div class="fb-title">Мастерская ВКонтакте</div>
+            <div class="fb-desc">Смотрите, сохраняйте и вдохновляйтесь.</div>
+            <div class="fb-action">Перейти ВКонтакте</div>
+          </div>
+        </a>
+      </div>
+
+      <footer class="fb-footer">
+        <p class="fb-quote">У каждого есть место для творчества.<br>Пусть здесь начнётся твоё!</p>
+        <p class="fb-copy">© 2026 МастерскAIЯ</p>
+
+        <!-- Кнопка примерки своего файла-макета (полностью скрывается при загрузке bg.jpg) -->
+        <label class="preview-picker">
+          <input type="file" id="posterFileInput" accept="image/*">
+          Примерить свой файл-макет (.jpg)
+        </label>
+      </footer>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('posterStage');
+      const posterImg = document.getElementById('posterImg');
+      const fileInput = document.getElementById('posterFileInput');
+
+      // Список имён файла-макета, которые скрипт автоматически ищет в той же папке
+      const candidateFiles = [
+        'bg.jpg',
+        'Gemini_Generated_Image_e8k5uwe8k5uwe8k5_2.jpg'
+      ];
+
+      // Активирует режим точной копии постера и подстраивает точное соотношение сторон
+      function activatePoster(src, naturalWidth, naturalHeight) {
+        if (naturalWidth && naturalHeight) {
+          const ratio = naturalWidth / naturalHeight;
+          stage.style.setProperty('--poster-ratio', ratio.toFixed(6));
+        }
+        posterImg.src = src;
+        stage.classList.add('has-poster');
+      }
+
+      // Последовательная проверка локальных файлов макета
+      function tryLoadCandidate(index) {
+        if (index >= candidateFiles.length) return;
+        const probe = new Image();
+        probe.onload = function () {
+          activatePoster(candidateFiles[index], probe.naturalWidth, probe.naturalHeight);
+        };
+        probe.onerror = function () {
+          tryLoadCandidate(index + 1);
+        };
+        probe.src = candidateFiles[index];
+      }
+
+      tryLoadCandidate(0);
+
+      // Локальная примерка картинки-макета в резервном режиме
+      if (fileInput) {
+        fileInput.addEventListener('change', function (event) {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
+          const objectUrl = URL.createObjectURL(file);
+          const probe = new Image();
+          probe.onload = function () {
+            activatePoster(objectUrl, probe.naturalWidth, probe.naturalHeight);
+          };
+          probe.src = objectUrl;
+        });
+      }
+
+      // Гарантия видимости карточек при возврате назад во встроенных браузерах соцсетей
+      window.addEventListener('pageshow', function () {
+        document.querySelectorAll('.hotspot-card').forEach(function (card) {
+          card.style.opacity = '1';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
